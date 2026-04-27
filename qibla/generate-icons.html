@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Icon Generator</title>
+<style>
+  body { font-family: sans-serif; padding: 24px; background: #0f1f0f; color: #fff; }
+  button { margin: 8px; padding: 12px 20px; background: #2d7a2d; color: #fff;
+           border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  canvas { display: none; }
+  .instructions { background: rgba(255,255,255,0.06); border-radius: 12px;
+                  padding: 20px; margin-top: 20px; line-height: 1.7; }
+  code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; }
+  h2 { color: #5ec45e; margin-bottom: 12px; }
+  a { color: #9de09d; }
+</style>
+</head>
+<body>
+<h2>🕌 Qibla Finder Pro — Icon Generator</h2>
+<p>Click the buttons below to download the PNG icons needed for the PWA manifest.</p>
+<button onclick="generate(192)">⬇ Download icon-192.png</button>
+<button onclick="generate(512)">⬇ Download icon-512.png</button>
+<canvas id="c"></canvas>
+
+<div class="instructions">
+  <strong>After downloading:</strong>
+  <ol>
+    <li>Save both files into the <code>icons/</code> folder of your project.</li>
+    <li>Your PWA will then show a proper icon when installed on home screen.</li>
+    <li>You can delete this <code>generate-icons.html</code> file before deploying.</li>
+  </ol>
+</div>
+
+<script>
+function generate(size) {
+  const canvas = document.getElementById('c');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const s = size;
+
+  // Background gradient
+  const bg = ctx.createRadialGradient(s*0.5, s*0.4, 0, s*0.5, s*0.5, s*0.7);
+  bg.addColorStop(0, '#245c24');
+  bg.addColorStop(1, '#0a1a0a');
+
+  // Rounded rect
+  const r = s * 0.22;
+  ctx.beginPath();
+  ctx.moveTo(r, 0); ctx.lineTo(s - r, 0);
+  ctx.quadraticCurveTo(s, 0, s, r);
+  ctx.lineTo(s, s - r);
+  ctx.quadraticCurveTo(s, s, s - r, s);
+  ctx.lineTo(r, s);
+  ctx.quadraticCurveTo(0, s, 0, s - r);
+  ctx.lineTo(0, r);
+  ctx.quadraticCurveTo(0, 0, r, 0);
+  ctx.closePath();
+  ctx.fillStyle = bg;
+  ctx.fill();
+
+  const cx = s / 2, cy = s / 2;
+
+  // Outer ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, s * 0.41, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(201,168,76,0.6)';
+  ctx.lineWidth = s * 0.006;
+  ctx.stroke();
+
+  // N tick
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s * 0.41);
+  ctx.lineTo(cx, cy - s * 0.35);
+  ctx.strokeStyle = '#ef5350';
+  ctx.lineWidth = s * 0.012;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // N label
+  ctx.fillStyle = '#ef5350';
+  ctx.font = `900 ${s * 0.1}px Arial`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('N', cx, cy - s * 0.44);
+
+  // S / E / W ticks
+  [90, 180, 270].forEach(deg => {
+    const rad = (deg - 90) * Math.PI / 180;
+    const x1 = cx + Math.cos(rad) * s * 0.41;
+    const y1 = cy + Math.sin(rad) * s * 0.41;
+    const x2 = cx + Math.cos(rad) * s * 0.35;
+    const y2 = cy + Math.sin(rad) * s * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = s * 0.008;
+    ctx.stroke();
+  });
+
+  // Qibla arrow (pointing NW ~315°)
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-Math.PI * 0.75); // 315 degrees
+
+  // Green arrow up
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.30);
+  ctx.lineTo(-s * 0.05, -s * 0.08);
+  ctx.lineTo(0, -s * 0.12);
+  ctx.lineTo(s * 0.05, -s * 0.08);
+  ctx.closePath();
+  const ag = ctx.createLinearGradient(0, -s*0.30, 0, -s*0.08);
+  ag.addColorStop(0, '#5ec45e');
+  ag.addColorStop(1, '#2d7a2d');
+  ctx.fillStyle = ag;
+  ctx.fill();
+
+  // Dark tail down
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.18);
+  ctx.lineTo(-s * 0.03, s * 0.06);
+  ctx.lineTo(0, s * 0.09);
+  ctx.lineTo(s * 0.03, s * 0.06);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(26,61,26,0.8)';
+  ctx.fill();
+
+  // Kaaba rect at tip
+  ctx.fillStyle = '#c9a84c';
+  ctx.fillRect(-s * 0.065, -s * 0.385, s * 0.13, s * 0.075);
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(-s * 0.05, -s * 0.375, s * 0.10, s * 0.055);
+  ctx.fillStyle = '#c9a84c';
+  ctx.fillRect(-s * 0.022, -s * 0.365, s * 0.044, s * 0.035);
+
+  ctx.restore();
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, s * 0.08, 0, Math.PI * 2);
+  ctx.fillStyle = '#1a3d1a';
+  ctx.fill();
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = s * 0.005;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, s * 0.025, 0, Math.PI * 2);
+  ctx.fillStyle = '#5ec45e';
+  ctx.fill();
+
+  // Download
+  const a = document.createElement('a');
+  a.download = `icon-${size}.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+</script>
+</body>
+</html>
